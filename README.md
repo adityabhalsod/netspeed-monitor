@@ -695,6 +695,16 @@ R8 code shrinking rules:
 </details>
 
 <details>
+<summary><b>Notification shade shows only a small icon, not the full speed row</b></summary>
+
+- Some phones group "background activity" notifications at the bottom of the shade (a small "x more notifications" group) instead of showing the full row
+- On Samsung (One UI 7 and newer): **Settings → Notifications → Advanced settings → Filter notifications** → turn off **Background activities**
+- Tapping the small group expands it and shows the full speed notification
+- Also check **Settings → Apps → Net Speed Monitor → Notifications → Network Speed Monitor**: it should not be set to minimized
+
+</details>
+
+<details>
 <summary><b>Per-app usage shows "Enable Usage Access"</b></summary>
 
 - The Apps tab requires special `PACKAGE_USAGE_STATS` permission

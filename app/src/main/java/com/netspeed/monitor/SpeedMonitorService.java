@@ -238,7 +238,10 @@ public class SpeedMonitorService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
-                .setCategory(Notification.CATEGORY_SERVICE)
+                // STATUS (live device status), not SERVICE: some phones (for example Samsung's
+                // "Filter notifications > Background activities") fold notifications that only
+                // say "a service is running" into a small group at the bottom of the shade
+                .setCategory(Notification.CATEGORY_STATUS)
                 .setPriority(Notification.PRIORITY_MAX)
                 .setSortKey("0")
                 .setBadgeIconType(Notification.BADGE_ICON_NONE)
