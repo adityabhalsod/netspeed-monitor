@@ -282,7 +282,7 @@ The app uses Android's `TrafficStats` API to read cumulative byte counters from 
 | **Notification throttle** | Updates every 5 ticks (500ms) to reduce system overhead |
 | **UI callback** | `SpeedCallback.onSpeedUpdate()` delivers data to `MainActivity` on main thread |
 | **Badge** | Suppressed via `setShowBadge(false)` on channel + `BADGE_ICON_NONE` on builder |
-| **Stop action** | Notification includes a "Stop" button with `PendingIntent` |
+| **Shade row** | One static line with no speed text; the live speed is shown only by the status bar icon |
 
 ### Boot Auto-Start
 
@@ -695,12 +695,12 @@ R8 code shrinking rules:
 </details>
 
 <details>
-<summary><b>Notification shade shows only a small icon, not the full speed row</b></summary>
+<summary><b>A "Monitoring network speed" row stays in the notification shade</b></summary>
 
-- Some phones group "background activity" notifications at the bottom of the shade (a small "x more notifications" group) instead of showing the full row
-- On Samsung (One UI 7 and newer): **Settings → Notifications → Advanced settings → Filter notifications** → turn off **Background activities**
-- Tapping the small group expands it and shows the full speed notification
-- Also check **Settings → Apps → Net Speed Monitor → Notifications → Network Speed Monitor**: it should not be set to minimized
+- The live speed is shown only in the status bar icon; the row in the shade is a single static line
+- Android requires a running foreground service to keep a notification, so the row cannot be removed without also losing the status bar icon
+- Keep the **Network Speed Monitor** notification category allowed and not minimized, otherwise the phone hides the status bar icon too
+- To stop monitoring, tap the row to open the app and use **Stop Monitoring**
 
 </details>
 

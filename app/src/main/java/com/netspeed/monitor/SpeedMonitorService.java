@@ -18,7 +18,8 @@ import java.util.TimerTask;
 
 /**
  * Foreground service that monitors network speed every 100ms
- * and updates a persistent status bar notification with live speed values.
+ * and shows the live speed as a dynamic icon in the status bar.
+ * The notification row in the shade is kept to a single static line.
  * UI callbacks fire at 100ms for responsive gauges; notification updates
  * are throttled to every 500ms to avoid excessive system overhead.
  */
@@ -119,7 +120,7 @@ public class SpeedMonitorService extends Service {
         calculator = NetSpeedApp.getCalculator();
 
         // Build initial zero-speed notification to satisfy foreground requirement
-        Notification notification = buildNotification("0 B/s", "0 B/s", null);
+        Notification notification = buildNotification(null);
 
         // Start foreground with service type for API 29+ compatibility
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -155,16 +156,12 @@ public class SpeedMonitorService extends Service {
                 if (tickCount >= NOTIFICATION_THROTTLE_TICKS) {
                     tickCount = 0;
 
-                    // Format speed for notification text
-                    String dlText = SpeedUtils.formatSpeed(dl);
-                    String ulText = SpeedUtils.formatSpeed(ul);
-
                     // Generate dynamic bitmap icon showing speed in status bar
                     Bitmap iconBitmap = SpeedIconGenerator.createSpeedIcon(dl);
                     Icon icon = Icon.createWithBitmap(iconBitmap);
 
-                    // Update the notification with latest speed values
-                    Notification n = buildNotification(dlText, ulText, icon);
+                    // Update the notification so the status bar icon shows the latest speed
+                    Notification n = buildNotification(icon);
                     notificationManager.notify(NOTIFICATION_ID, n);
 
                     // Broadcast speed to home screen widget (same 500ms throttle)
@@ -204,22 +201,17 @@ public class SpeedMonitorService extends Service {
     }
 
     /**
-     * Builds a Notification with download/upload speed displayed.
+     * Builds the foreground notification. The live speed is shown only in the status bar,
+     * through the small icon. Android always lists a foreground service notification in
+     * the shade, so the row there is kept as small as possible: one static line with no
+     * speed text, no expanded view and no action button.
      * Uses a dynamic bitmap icon when available, falls back to a static resource.
      */
-    private Notification buildNotification(String downloadSpeed, String uploadSpeed, Icon dynamicIcon) {
+    private Notification buildNotification(Icon dynamicIcon) {
         // PendingIntent to open MainActivity when notification is tapped
         PendingIntent contentIntent = PendingIntent.getActivity(
                 this, 0,
                 new Intent(this, MainActivity.class),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
-        );
-
-        // PendingIntent for the "Stop" action button in the notification
-        Intent stopIntent = new Intent(this, SpeedMonitorService.class);
-        stopIntent.setAction(ACTION_STOP);
-        PendingIntent stopPendingIntent = PendingIntent.getService(
-                this, 1, stopIntent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
         );
 
@@ -228,32 +220,20 @@ public class SpeedMonitorService extends Service {
                 ? dynamicIcon
                 : Icon.createWithResource(this, R.drawable.ic_speed_notification);
 
-        // Build notification with speed values prominently displayed
+        // Build a minimal notification: the small icon carries the speed, the row stays quiet
         Notification.Builder builder = new Notification.Builder(this, NetSpeedApp.CHANNEL_ID)
                 .setSmallIcon(smallIcon)
-                .setContentTitle("\u2193 " + downloadSpeed + "   \u2191 " + uploadSpeed)
-                .setContentText("Tap to open Net Speed Monitor")
-                .setSubText("Net Speed")
+                .setContentTitle(getString(R.string.notification_monitoring))
                 .setContentIntent(contentIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 // STATUS (live device status), not SERVICE: some phones (for example Samsung's
                 // "Filter notifications > Background activities") fold notifications that only
-                // say "a service is running" into a small group at the bottom of the shade
+                // say "a service is running" away, which can also drop the status bar icon
                 .setCategory(Notification.CATEGORY_STATUS)
-                .setPriority(Notification.PRIORITY_MAX)
-                .setSortKey("0")
                 .setBadgeIconType(Notification.BADGE_ICON_NONE)
-                .setNumber(0)
-                .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, R.drawable.ic_stop),
-                        getString(R.string.notification_stop),
-                        stopPendingIntent
-                ).build())
-                .setStyle(new Notification.BigTextStyle()
-                        .setBigContentTitle("\u2193 " + downloadSpeed + "   \u2191 " + uploadSpeed)
-                        .bigText("Download: " + downloadSpeed + "\nUpload: " + uploadSpeed));
+                .setNumber(0);
 
         // Show notification immediately on Android 12+ (no 10-second delay)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

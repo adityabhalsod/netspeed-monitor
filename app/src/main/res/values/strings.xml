@@ -2,11 +2,8 @@
     <!-- Application name shown in launcher and task switcher -->
     <string name="app_name">Net Speed Monitor</string>
 
-    <!-- Notification content text shown below the speed values -->
+    <!-- Single line shown in the notification shade row -->
     <string name="notification_monitoring">Monitoring network speed…</string>
-
-    <!-- Notification action button to stop monitoring -->
-    <string name="notification_stop">Stop</string>
 
     <!-- Settings screen labels -->
     <string name="settings_title">Settings</string>
